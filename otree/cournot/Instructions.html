@@ -1,0 +1,22 @@
+{{ block title }}{{ if player.phase == 1 }}Mercados fijos{{ else }}Elección de mercado{{ endif }}{{ endblock }}
+
+{{ block content }}
+{{ if not session.config.paid }}
+<div class="alert alert-info">Esta es una prueba técnica. Los montos se muestran como referencia y no se efectuarán pagos.</div>
+{{ endif }}
+{{ if player.phase == 1 }}
+<p>Representas a una empresa. Hay cuatro mercados y tu empresa está en el <strong>mercado {{ player.market }}</strong> durante estos 10 periodos. Tu mercado tiene {{ player.n_firms }} empresas, incluyéndote.</p>
+<p>En cada periodo elige simultáneamente con las demás empresas una cantidad entera entre 0 y 100. El precio del mercado es 100 menos la cantidad total producida, con un mínimo de 0. Producir cuesta 1 punto por unidad. Tu beneficio bruto es tu cantidad multiplicada por el precio menos 1.</p>
+<p><strong>Ejemplo.</strong> Si produces 20 y las otras empresas producen 40 en total, el mercado produce 60, el precio es 40 y ganas 20 × (40 − 1) = 780 puntos.</p>
+<p>Si se agota el tiempo, se registra tu cantidad anterior. En el primer periodo se registra 0. Puedes estimar beneficios con la calculadora. Mantén tus decisiones en privado.</p>
+<p>Para calcular el pago, en cada periodo se divide tu beneficio bruto entre el beneficio de referencia de tu mercado y se multiplica por 100. La referencia es (99 ÷ (número de empresas + 1))². Cada punto de este índice vale S/ {{ session.config.tasa_fase1 }}.</p>
+{{ else }}
+<p>En los siguientes <strong>20 periodos</strong> podrás elegir cualquiera de los cuatro mercados. Primero elige tu mercado en 30 segundos. Una vez registradas todas las elecciones, verás cuántas empresas tiene tu mercado, incluyéndote. Luego tendrás 45 segundos para elegir cuánto producir.</p>
+<p>Quedarte en tu mercado anterior cuesta 0 puntos. Cambiar cuesta <strong>{{ player.movement_cost }} puntos</strong>, que se restan del beneficio de ese periodo. En la primera elección se usa como referencia el mercado en el que acabas de jugar.</p>
+<p><strong>Ejemplo.</strong> Si cambias y ganas 800 puntos brutos, al restar {{ player.movement_cost }} puntos obtienes <span id="example-net"></span> puntos netos.</p>
+<p>Si se agota el plazo para elegir mercado, permaneces en el anterior. Si se agota el plazo para elegir cantidad, se registra tu cantidad anterior.</p>
+<p>Por cada {{ session.config.divisor_fase2 }} puntos netos acumulados en esta fase se calcula S/ 1. Si el saldo de la fase es negativo, cuenta como cero. Se suman ambos importes y la cuota de participación de S/ {{ session.config.cuota_soles }}. Si el total es negativo, se aplica un mínimo de S/ 0.</p>
+<script>document.getElementById('example-net').textContent = 800 - Number('{{ player.movement_cost }}');</script>
+{{ endif }}
+<button class="btn btn-primary">Ir a la prueba de comprensión</button>
+{{ endblock }}

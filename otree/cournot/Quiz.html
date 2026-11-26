@@ -1,0 +1,12 @@
+{{ block title }}Prueba de comprensión{{ endblock }}
+{{ block content }}
+<p>Ingresa un número entero en cada respuesta. Para continuar debes acertar al menos 3 de 4.</p>
+{{ for question in questions }}
+<p class="mb-1"><strong>{{ forloop.counter }}.</strong> {{ question }}</p>
+{{ if forloop.counter == 1 }}{{ formfield 'answer_a' label='Respuesta 1' }}{{ endif }}
+{{ if forloop.counter == 2 }}{{ formfield 'answer_b' label='Respuesta 2' }}{{ endif }}
+{{ if forloop.counter == 3 }}{{ formfield 'answer_c' label='Respuesta 3' }}{{ endif }}
+{{ if forloop.counter == 4 }}{{ formfield 'answer_d' label='Respuesta 4' }}{{ endif }}
+{{ endfor }}
+<button class="btn btn-primary">Comprobar respuestas</button>
+{{ endblock }}

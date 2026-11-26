@@ -1,0 +1,8 @@
+{{ block title }}Respuestas de la prueba{{ endblock }}
+{{ block content }}
+<p>Obtuviste <strong>{{ player.quiz_score }} de 4</strong>.</p>
+<ol>
+{{ for question, answer in items }}<li class="mb-2">{{ question }} <strong>{{ answer }}</strong></li>{{ endfor }}
+</ol>
+<button class="btn btn-primary">Continuar</button>
+{{ endblock }}

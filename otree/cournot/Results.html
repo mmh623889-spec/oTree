@@ -1,0 +1,24 @@
+{{ block title }}Periodo {{ player.round_number }} de 30 · Resultados{{ endblock }}
+{{ block content }}
+<p><strong>Mercado {{ player.market }}</strong> · {{ player.n_firms }} empresas · Precio por unidad: {{ player.price }}</p>
+<table class="table table-sm">
+    <tbody>
+        <tr><th scope="row">Tu cantidad</th><td>{{ player.quantity }}</td></tr>
+        <tr><th scope="row">Beneficio bruto</th><td>{{ player.gross_profit }} puntos</td></tr>
+        {{ if player.phase == 1 }}
+        <tr><th scope="row">Puntos del índice para el pago</th><td>{{ points_phase1_fmt }}</td></tr>
+        {{ else }}
+        <tr><th scope="row">Costo de cambio</th><td>{{ player.paid_movement_cost }} puntos</td></tr>
+        <tr><th scope="row">Beneficio neto</th><td>{{ player.net_profit }} puntos</td></tr>
+        {{ endif }}
+    </tbody>
+</table>
+{{ if player.market_timeout }}<p>Se agotó el tiempo para elegir mercado. Permaneciste en tu mercado anterior.</p>{{ endif }}
+{{ if player.quantity_timeout }}<p>Se agotó el tiempo para elegir cantidad. Se registró automáticamente la cantidad que figura arriba.</p>{{ endif }}
+{{ if rivals }}
+<h2 class="h5">Cantidades de tus rivales</h2>
+<ul>{{ for rival in rivals }}<li>{{ rival.code }} · {{ rival.quantity }} unidades</li>{{ endfor }}</ul>
+{{ endif }}
+<button class="btn btn-primary mb-4">Continuar</button>
+{{ include 'cournot/History.html' }}
+{{ endblock }}

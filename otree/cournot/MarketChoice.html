@@ -1,0 +1,14 @@
+{{ block title }}Periodo {{ player.round_number }} de 30 · Elige tu mercado{{ endblock }}
+{{ block content }}
+<p>Tu mercado anterior es <strong>{{ previous_market }}</strong>. Elegir uno distinto cuesta <strong>{{ player.movement_cost }} puntos</strong>.</p>
+{{ formfield 'market' label='Mercado para este periodo' }}
+<button class="btn btn-primary mb-4">Confirmar mercado</button>
+{{ include 'cournot/History.html' }}
+<script>
+    const options = document.querySelectorAll('input[name="market"]');
+    if (!Array.from(options).some(option => option.checked)) {
+        const previous = Array.from(options).find(option => option.value === js_vars.previous_market);
+        if (previous) previous.checked = true;
+    }
+</script>
+{{ endblock }}

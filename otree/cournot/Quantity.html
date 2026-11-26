@@ -1,0 +1,44 @@
+{{ block title }}Periodo {{ player.round_number }} de 30 · Elige tu cantidad{{ endblock }}
+
+{{ block content }}
+<div class="alert alert-info">
+    <strong>Mercado {{ player.market }}</strong> · {{ player.n_firms }} empresas incluyéndote · {{ rivals }} rivales.
+    {{ if player.phase == 2 }}Costo de cambio en este periodo: <strong>{{ change_cost }} puntos</strong>.{{ endif }}
+</div>
+{{ formfield 'quantity' }}
+<button class="btn btn-primary mb-4">Confirmar cantidad</button>
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h5">Calculadora de beneficio</h2>
+        <p>Escribe tu cantidad arriba e indica cuánto crees que producirán tus rivales en total.</p>
+        <label for="rival-total">Cantidad total de tus rivales</label>
+        <input class="form-control mt-1 mb-3" id="rival-total" form="calculadora" type="number" min="0" step="1" inputmode="numeric">
+        <p class="mb-0" id="estimate" role="status">Completa ambos valores para calcular el beneficio.</p>
+    </div>
+</div>
+<script>
+    const own = document.querySelector('input[name="quantity"]');
+    const rivals = document.getElementById('rival-total');
+    const output = document.getElementById('estimate');
+    rivals.max = js_vars.rivals * 100;
+    if (js_vars.rivals === 0) {
+        rivals.value = 0;
+        rivals.readOnly = true;
+    }
+    function updateEstimate() {
+        const q = own.valueAsNumber;
+        const other = rivals.valueAsNumber;
+        if (!Number.isInteger(q) || q < 0 || q > 100 ||
+            !Number.isInteger(other) || other < 0 || other > Number(rivals.max)) {
+            output.textContent = 'Usa cantidades enteras dentro de los límites de producción.';
+            return;
+        }
+        const price = Math.max(100 - q - other, 0);
+        const gross = (price - 1) * q;
+        output.textContent = 'Precio: ' + price + ' · Beneficio bruto: ' + gross +
+            ' · Costo de cambio: ' + js_vars.cost + ' · Beneficio neto: ' + (gross - js_vars.cost) + ' puntos';
+    }
+    own.addEventListener('input', updateEstimate);
+    rivals.addEventListener('input', updateEstimate);
+</script>
+{{ endblock }}

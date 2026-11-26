@@ -1,0 +1,13 @@
+{{ block title }}Tu resultado final{{ endblock }}
+{{ block content }}
+{{ if not paid }}<div class="alert alert-info">Prueba técnica sin pago. Los siguientes montos son referenciales.</div>{{ endif }}
+<table class="table table-sm">
+    <tbody>
+        <tr><th scope="row">Mercados fijos</th><td>S/ {{ phase1_amount }}</td></tr>
+        <tr><th scope="row">Elección de mercado</th><td>S/ {{ phase2_amount }}</td></tr>
+        <tr><th scope="row">Cuota de participación</th><td>S/ {{ fee }}</td></tr>
+        <tr><th scope="row">{{ if paid }}Pago total{{ else }}Total referencial{{ endif }}</th><td><strong>S/ {{ total }}</strong></td></tr>
+    </tbody>
+</table>
+<button class="btn btn-primary">Finalizar</button>
+{{ endblock }}
