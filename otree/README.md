@@ -50,7 +50,15 @@ otree prodserver 8000
 
 `resetdb` inicializa o reinicia las tablas. No lo ejecutes en una base que ya contenga respuestas que necesites conservar. En desarrollo, si `DATABASE_URL` no está definida, oTree usa `db.sqlite3` local. Los datos de la versión estática de GitHub Pages siguen guardándose en el navegador y no se copian a PostgreSQL.
 
-Para completar la conexión falta provisionar el servidor de oTree y obtener de su proveedor la URL de PostgreSQL. Consulta la [guía oficial de despliegue en Linux](https://otree.readthedocs.io/es/latest/server/ubuntu.html) y la [configuración de acceso de oTree](https://otree.readthedocs.io/es/latest/admin.html).
+## Despliegue gratuito de prueba
+
+El archivo `../render.yaml` crea un servidor web de oTree en Render. Crea primero un proyecto PostgreSQL en Neon y guarda su URL de conexión como secreto `DATABASE_URL` de Render. Después importa este repositorio en Render y crea el servicio desde el Blueprint. Render genera automáticamente la contraseña de administración y la clave secreta de oTree.
+
+Después del despliegue, inicializa las tablas una sola vez con `otree resetdb` desde la consola del servicio oTree y usa la misma `DATABASE_URL`. Si la plataforma no ofrece consola, ejecuta `otree resetdb` desde un entorno local con esa URL y los secretos configurados.
+
+Los niveles gratuitos de Neon y Render tienen límites de uso y el servidor de Render se suspende cuando queda inactivo. Puede tardar alrededor de un minuto en despertar. Esta configuración sirve para un piloto. Exporta copias de los datos desde **Data** de oTree y revisa los límites antes de invitar participantes.
+
+Consulta la [especificación de Blueprints de Render](https://render.com/docs/blueprint-spec) y la [guía oficial de PostgreSQL de oTree](https://otree.readthedocs.io/es/latest/server/ubuntu.html).
 
 ## Configuraciones
 
