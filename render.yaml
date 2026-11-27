@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: cournot-otree
+    runtime: python
+    plan: free
+    rootDir: otree
+    buildCommand: pip install -r requirements.txt
+    startCommand: otree prodserver $PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OTREE_ADMIN_PASSWORD
+        generateValue: true
+      - key: OTREE_SECRET_KEY
+        generateValue: true
+      - key: OTREE_PRODUCTION
+        value: "1"
+      - key: OTREE_AUTH_LEVEL
+        value: STUDY
