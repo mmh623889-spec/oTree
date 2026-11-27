@@ -25,7 +25,32 @@ Implementación del diseño del **Avance del Trabajo**, secciones 5 y 6, para el
 
 ## Antes de abrir una sesión con participantes
 
-Usa un servidor oTree configurado para el estudio. La configuración de producción permite ocultar los datos de depuración y restringir el acceso a la administración. En ese servidor, configura `OTREE_PRODUCTION=1`, `OTREE_AUTH_LEVEL=STUDY`, `OTREE_ADMIN_PASSWORD` y `OTREE_SECRET_KEY`. Consulta la [guía de administración de oTree](https://otree.readthedocs.io/es/latest/admin.html).
+Este proyecto acepta una base PostgreSQL mediante la variable de entorno `DATABASE_URL`. oTree guarda en esa base las decisiones, respuestas, sesiones y resultados. El proyecto no incluye una base remota ni credenciales: crea una base PostgreSQL en el proveedor donde alojes oTree y define su URL como secreto privado del servidor. No publiques esa URL en GitHub ni la pongas en un archivo versionado.
+
+Instala los requisitos, incluido el adaptador de PostgreSQL:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Antes de iniciar oTree, configura estas variables en el entorno del servidor:
+
+- `DATABASE_URL` con la cadena de conexión PostgreSQL que entrega tu proveedor.
+- `OTREE_PRODUCTION=1` para ocultar los datos de depuración.
+- `OTREE_AUTH_LEVEL=STUDY` para restringir la participación a enlaces del estudio.
+- `OTREE_ADMIN_PASSWORD` con una contraseña privada para administrar y exportar los datos.
+- `OTREE_SECRET_KEY` con una clave aleatoria privada.
+
+Luego, desde esta carpeta, inicializa la base y arranca el servidor de producción:
+
+```sh
+otree resetdb
+otree prodserver 8000
+```
+
+`resetdb` inicializa o reinicia las tablas. No lo ejecutes en una base que ya contenga respuestas que necesites conservar. En desarrollo, si `DATABASE_URL` no está definida, oTree usa `db.sqlite3` local. Los datos de la versión estática de GitHub Pages siguen guardándose en el navegador y no se copian a PostgreSQL.
+
+Para completar la conexión falta provisionar el servidor de oTree y obtener de su proveedor la URL de PostgreSQL. Consulta la [guía oficial de despliegue en Linux](https://otree.readthedocs.io/es/latest/server/ubuntu.html) y la [configuración de acceso de oTree](https://otree.readthedocs.io/es/latest/admin.html).
 
 ## Configuraciones
 
