@@ -14,7 +14,23 @@ def synthetic_generator():
 
 
 def synthetic_quiz_answers(player, fake):
-    items = quiz_items(player)
+    # Browser bots may receive a detached Player between page requests. Infer the
+    # quiz phase from round_number instead of refreshing the expired phase field.
+    if player.round_number <= 10:
+        items = [
+            ('Si produces 20 unidades y las otras empresas producen 40 en total, ¿cuál es el precio?', 40),
+            ('En ese caso, ¿cuánto ganas en puntos antes de convertirlos para el pago?', 780),
+            ('Si el mercado produce 110 unidades en total, ¿cuál es el precio?', 0),
+            ('¿Cuál es la cantidad máxima que puedes producir?', 100),
+        ]
+    else:
+        cost = 300  # movement_cost for synthetic_faker_48
+        items = [
+            ('¿Cuántos puntos se descuentan si te quedas en tu mercado anterior?', 0),
+            ('¿Cuántos puntos se descuentan si eliges un mercado distinto del anterior?', cost),
+            ('Si cambias de mercado y tu beneficio bruto es de 800 puntos, ¿cuál es tu beneficio neto?', 800 - cost),
+            ('Si después de elegir mercado ves que tiene cuatro empresas incluyéndote, ¿cuántas rivales tienes?', 3),
+        ]
     wrong_index = fake.random_int(min=0, max=len(items) - 1)
     answers = {}
     for index, (key, (_, correct)) in enumerate(zip(Quiz.form_fields, items)):
@@ -26,6 +42,7 @@ class PlayerBot(Bot):
     def play_round(self):
         p = self.player
         is_synthetic = p.session.config['name'] == SYNTHETIC_CONFIG
+        session_is_paid = p.session.config['paid']
         fake = synthetic_generator() if is_synthetic else None
 
         if p.round_number in (1, 11):
@@ -85,7 +102,7 @@ class PlayerBot(Bot):
             else:
                 yield Survey, {'age': 22, 'degree': 'Economía', 'economics_courses': 2, 'risk': 5}
             assert p.payment_reference >= 0
-            assert p.payment_actual == (p.payment_reference if p.session.config['paid'] else 0)
+            assert p.payment_actual == (p.payment_reference if session_is_paid else 0)
             if p.id_in_group == 1:
                 rows = list(custom_export(p.in_all_rounds()))
                 assert len(rows) == 121
