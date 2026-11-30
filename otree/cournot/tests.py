@@ -13,10 +13,10 @@ def synthetic_generator():
     return Faker('es_ES', use_weighting=False)
 
 
-def synthetic_quiz_answers(player, fake):
-    # Browser bots may receive a detached Player between page requests. Infer the
-    # quiz phase from round_number instead of refreshing the expired phase field.
-    if player.round_number <= 10:
+def synthetic_quiz_answers(round_number, fake):
+    # Browser bots may receive a detached Player between page requests. Use the
+    # round number captured before the first yield to choose the quiz phase.
+    if round_number <= 10:
         items = [
             ('Si produces 20 unidades y las otras empresas producen 40 en total, ¿cuál es el precio?', 40),
             ('En ese caso, ¿cuánto ganas en puntos antes de convertirlos para el pago?', 780),
@@ -41,14 +41,15 @@ def synthetic_quiz_answers(player, fake):
 class PlayerBot(Bot):
     def play_round(self):
         p = self.player
+        round_number = p.round_number
         is_synthetic = p.session.config['name'] == SYNTHETIC_CONFIG
         session_is_paid = p.session.config['paid']
         fake = synthetic_generator() if is_synthetic else None
 
-        if p.round_number in (1, 11):
+        if round_number in (1, 11):
             yield Instructions
             if is_synthetic:
-                fields = synthetic_quiz_answers(p, fake)
+                fields = synthetic_quiz_answers(round_number, fake)
             else:
                 fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
                 if p.id_in_group == 1:
@@ -56,7 +57,7 @@ class PlayerBot(Bot):
             yield Quiz, fields
             yield QuizFeedback
 
-        if p.round_number > 10:
+        if round_number > 10:
             if is_synthetic:
                 yield MarketChoice, {'market': fake.random_element(elements=MARKETS)}
             else:
