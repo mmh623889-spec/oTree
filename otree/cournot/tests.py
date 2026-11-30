@@ -56,7 +56,7 @@ class PlayerBot(Bot):
             yield Quiz, fields
             yield QuizFeedback
 
-        if p.phase == 2:
+        if p.round_number > 10:
             if is_synthetic:
                 yield MarketChoice, {'market': fake.random_element(elements=MARKETS)}
             else:
