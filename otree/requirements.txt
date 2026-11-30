@@ -1,3 +1,4 @@
 otree==6.0.17
 requests==2.32.5
 psycopg2-binary==2.9.13
+Faker==40.63.0

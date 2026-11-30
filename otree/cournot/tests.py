@@ -1,3 +1,4 @@
+from faker import Faker
 from otree.api import Bot, Submission, SubmissionMustFail
 from otree.database import db
 
@@ -5,25 +6,58 @@ from . import Instructions, MarketChoice, Payment, Quantity, Quiz, QuizFeedback,
 from .economics import MARKETS, market_price
 
 
+SYNTHETIC_CONFIG = 'synthetic_faker_48'
+
+
+def synthetic_generator(player):
+    fake = Faker('es_ES', use_weighting=False)
+    fake.seed_instance(f'{player.participant.code}:{player.round_number}')
+    return fake
+
+
+def synthetic_quiz_answers(player, fake):
+    answers = {}
+    score = 0
+    for key, (_, correct) in zip(Quiz.form_fields, quiz_items(player)):
+        value = correct if fake.random_int(min=1, max=100) <= 72 else (correct - 1 if correct > 0 else correct + 1)
+        answers[key] = value
+        score += value == correct
+    return answers, score
+
+
 class PlayerBot(Bot):
     def play_round(self):
         p = self.player
+        is_synthetic = p.session.config['name'] == SYNTHETIC_CONFIG
+        fake = synthetic_generator(p) if is_synthetic else None
+
         if p.round_number in (1, 11):
             yield Instructions
-            fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
-            if p.id_in_group == 1:
-                yield SubmissionMustFail(Quiz, {key: 9999 for key in fields}, check_html=False)
+            if is_synthetic:
+                answers, first_score = synthetic_quiz_answers(p, fake)
+                if first_score < 3:
+                    yield SubmissionMustFail(Quiz, answers, check_html=False)
+                fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
+            else:
+                fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
+                if p.id_in_group == 1:
+                    yield SubmissionMustFail(Quiz, {key: 9999 for key in fields}, check_html=False)
             yield Quiz, fields
             yield QuizFeedback
 
         if p.phase == 2:
-            previous = p.in_round(p.round_number - 1).market
-            alternative = MARKETS[(MARKETS.index(previous) + 1) % len(MARKETS)]
-            if p.round_number == 12 and p.id_in_group == 1:
-                yield Submission(MarketChoice, {'market': alternative}, timeout_happened=True)
+            if is_synthetic:
+                yield MarketChoice, {'market': fake.random_element(elements=MARKETS)}
             else:
-                yield MarketChoice, {'market': alternative if p.id_in_group == 1 else previous}
-        if p.round_number in (1, 12) and p.id_in_group == 1:
+                previous = p.in_round(p.round_number - 1).market
+                alternative = MARKETS[(MARKETS.index(previous) + 1) % len(MARKETS)]
+                if p.round_number == 12 and p.id_in_group == 1:
+                    yield Submission(MarketChoice, {'market': alternative}, timeout_happened=True)
+                else:
+                    yield MarketChoice, {'market': alternative if p.id_in_group == 1 else previous}
+        if is_synthetic:
+            yield Quantity, {'quantity': fake.random_int(min=0, max=100)}
+        elif p.round_number in (1, 12) and p.id_in_group == 1:
             yield Submission(Quantity, {'quantity': 99}, timeout_happened=True)
         else:
             yield Quantity, {'quantity': 20 if p.round_number > 2 else 100}
@@ -37,17 +71,25 @@ class PlayerBot(Bot):
         peers = [other for other in p.group.get_players() if other.market == p.market]
         assert p.total_quantity == sum(other.quantity for other in peers)
         assert p.n_firms == len(peers)
-        if p.id_in_group == 1 and p.round_number == 1:
+        if not is_synthetic and p.id_in_group == 1 and p.round_number == 1:
             assert p.quantity_timeout and p.quantity == 0
             assert p.quiz_attempts == 2 and p.quiz_first_score == 0
-        if p.id_in_group == 1 and p.round_number == 11:
+        if not is_synthetic and p.id_in_group == 1 and p.round_number == 11:
             assert p.moved and p.paid_movement_cost == p.session.config['movement_cost']
-        if p.id_in_group == 1 and p.round_number == 12:
+        if not is_synthetic and p.id_in_group == 1 and p.round_number == 12:
             assert p.market_timeout and not p.moved
             assert p.quantity_timeout and p.quantity == p.in_round(11).quantity
             assert p.paid_movement_cost == 0
         if p.round_number == 30:
-            yield Survey, {'age': 22, 'degree': 'Economía', 'economics_courses': 2, 'risk': 5}
+            if is_synthetic:
+                yield Survey, {
+                    'age': fake.random_int(min=18, max=70),
+                    'degree': fake.job(),
+                    'economics_courses': fake.random_int(min=0, max=12),
+                    'risk': fake.random_int(min=0, max=10),
+                }
+            else:
+                yield Survey, {'age': 22, 'degree': 'Economía', 'economics_courses': 2, 'risk': 5}
             assert p.payment_reference >= 0
             assert p.payment_actual == (p.payment_reference if p.session.config['paid'] else 0)
             if p.id_in_group == 1:

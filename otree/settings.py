@@ -13,6 +13,19 @@ def config(name, label, cost, info='agregada', paid=True):
     )
 
 
+synthetic_config = config(
+    'synthetic_faker_48',
+    'DATOS SINTÉTICOS · Faker · 48 participantes · Sin pago',
+    300,
+    paid=False,
+)
+synthetic_config.update(
+    num_demo_participants=48,
+    use_browser_bots=True,
+    doc='Datos generados automáticamente con Faker. No son respuestas de personas reales.',
+)
+
+
 SESSION_CONFIGS = [
     config('t1', 'T1 · 0 puntos · Información agregada', 0),
     config('t3', 'T3 · 300 puntos · Información agregada', 300),
@@ -21,6 +34,7 @@ SESSION_CONFIGS = [
     config('t4', 'T4 · 300 puntos · Información detallada', 300, 'detallada'),
     config('t5', 'T5 · 150 puntos · Información agregada', 150),
     config('t6', 'T6 · 450 puntos · Información agregada', 450),
+    synthetic_config,
 ]
 
 SESSION_CONFIG_DEFAULTS = dict(
