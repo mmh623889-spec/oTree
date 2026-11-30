@@ -11,18 +11,17 @@ SYNTHETIC_CONFIG = 'synthetic_faker_48'
 
 def synthetic_generator(player):
     fake = Faker('es_ES', use_weighting=False)
-    fake.seed_instance(f'{player.participant.code}:{player.round_number}')
+    fake.seed_instance(player.id * 1_000_003 + player.round_number)
     return fake
 
 
 def synthetic_quiz_answers(player, fake):
+    items = quiz_items(player)
+    wrong_index = fake.random_int(min=0, max=len(items) - 1)
     answers = {}
-    score = 0
-    for key, (_, correct) in zip(Quiz.form_fields, quiz_items(player)):
-        value = correct if fake.random_int(min=1, max=100) <= 72 else (correct - 1 if correct > 0 else correct + 1)
-        answers[key] = value
-        score += value == correct
-    return answers, score
+    for index, (key, (_, correct)) in enumerate(zip(Quiz.form_fields, items)):
+        answers[key] = correct if index != wrong_index else (correct - 1 if correct > 0 else correct + 1)
+    return answers
 
 
 class PlayerBot(Bot):
@@ -34,10 +33,7 @@ class PlayerBot(Bot):
         if p.round_number in (1, 11):
             yield Instructions
             if is_synthetic:
-                answers, first_score = synthetic_quiz_answers(p, fake)
-                if first_score < 3:
-                    yield SubmissionMustFail(Quiz, answers, check_html=False)
-                fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
+                fields = synthetic_quiz_answers(p, fake)
             else:
                 fields = dict(zip(Quiz.form_fields, [answer for _, answer in quiz_items(p)]))
                 if p.id_in_group == 1:
