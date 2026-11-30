@@ -9,10 +9,8 @@ from .economics import MARKETS, market_price
 SYNTHETIC_CONFIG = 'synthetic_faker_48'
 
 
-def synthetic_generator(player):
-    fake = Faker('es_ES', use_weighting=False)
-    fake.seed_instance(player.id * 1_000_003 + player.round_number)
-    return fake
+def synthetic_generator():
+    return Faker('es_ES', use_weighting=False)
 
 
 def synthetic_quiz_answers(player, fake):
@@ -28,7 +26,7 @@ class PlayerBot(Bot):
     def play_round(self):
         p = self.player
         is_synthetic = p.session.config['name'] == SYNTHETIC_CONFIG
-        fake = synthetic_generator(p) if is_synthetic else None
+        fake = synthetic_generator() if is_synthetic else None
 
         if p.round_number in (1, 11):
             yield Instructions
